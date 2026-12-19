@@ -4,10 +4,8 @@ from langchain_google_genai import ChatGoogleGenerativeAI
 from langchain_classic.chains import ConversationalRetrievalChain
 from langchain_classic.memory import ConversationBufferWindowMemory
 from langchain_core.prompts import PromptTemplate
-from backend.retrieval.dense import (
-    get_dense_retriever,
-    dense_similarity_search
-)
+from backend.retrieval.hybrid import HybridRetriever
+from backend.retrieval.hybrid import hybrid_search
 from dotenv import load_dotenv
 
 load_dotenv()
@@ -42,8 +40,8 @@ def build_chain(
     doc_ids: list[str] | None = None
 ):
 
-    retriever = get_dense_retriever(
-        user_id,
+    retriever = HybridRetriever(
+        user_id=user_id,
         doc_ids=doc_ids,
         k=5
     )
@@ -66,7 +64,6 @@ def build_chain(
     )
 
     return chain
-
 
 def ask(chain, question: str) -> dict:
 
@@ -111,15 +108,14 @@ def cross_search(
     k: int = 8
 ) -> list:
 
-    results = dense_similarity_search(
-        user_id,
-        query,
+    results = hybrid_search(
+        user_id=user_id,
+        query=query,
         k=k
     )
 
     return [{
         "content": doc.page_content[:400],
         "source": doc.metadata.get("source"),
-        "doc_id": doc.metadata.get("doc_id"),
-        "score": round(float(score), 3)
-    } for doc, score in results]
+        "doc_id": doc.metadata.get("doc_id")
+    } for doc in results]
