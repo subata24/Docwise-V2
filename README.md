@@ -1,188 +1,161 @@
----
-title: DocWise V2
-emoji: 📄
-colorFrom: blue
-colorTo: green
-sdk: docker
-app_port: 7860
-pinned: false
----
+# 📄 DocWise V2 — AI-Powered Document Intelligence
 
-<div align="center">
+**Beyond reading. Into understanding.**
 
-<img src="https://img.shields.io/badge/DocWise-V2%20Document%20Intelligence-0F6E56?style=for-the-badge&logoColor=white" alt="DocWise"/>
+DocWise V2 is an AI-powered, multi-document intelligence platform that lets users upload documents, ask natural-language questions, retrieve relevant information, and explore insights grounded in their files.
 
-# DocWise V2 — Hybrid Multi-Document RAG
+Built using **Retrieval-Augmented Generation (RAG)**, DocWise combines dense semantic retrieval, BM25 keyword search, Reciprocal Rank Fusion (RRF), and Google Gemini to deliver context-aware answers with source attribution.
 
-**Upload documents. Ask questions. Retrieve relevant answers with source attribution.**
-
-[![GitHub](https://img.shields.io/badge/GitHub-DocWise%20V2-181717?style=flat-square&logo=github)](https://github.com/subata24/Docwise-V2)
-[![Python](https://img.shields.io/badge/Python-3.11-3776AB?style=flat-square&logo=python&logoColor=white)](https://python.org)
-[![FastAPI](https://img.shields.io/badge/FastAPI-Backend-009688?style=flat-square&logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com)
-[![Streamlit](https://img.shields.io/badge/Frontend-Streamlit-FF4B4B?style=flat-square&logo=streamlit&logoColor=white)](https://streamlit.io)
-[![PostgreSQL](https://img.shields.io/badge/Database-Neon-336791?style=flat-square&logo=postgresql&logoColor=white)](https://neon.tech)
-[![LangChain](https://img.shields.io/badge/RAG-LangChain-1C3C3C?style=flat-square)](https://www.langchain.com)
-
-</div>
+<p align="center">
+  <a href="https://docwise-v2-7vhmcwwqxucjpdne8rj3c6.streamlit.app/">
+    <strong>🚀 Live Demo</strong>
+  </a>
+  &nbsp; | &nbsp;
+  <a href="https://github.com/subata24/Docwise-V2">
+    <strong>💻 GitHub Repository</strong>
+  </a>
+  &nbsp; | &nbsp;
+  <a href="https://subata24-docwise-api.hf.space/docs">
+    <strong>📚 API Documentation</strong>
+  </a>
+</p>
 
 ---
 
-## Overview
+## ✨ Features
 
-DocWise V2 is an AI-powered document intelligence application that allows users to upload multiple documents and interact with their contents through natural-language questions.
+### 📁 Multi-format document ingestion
+Upload and process multiple document types:
 
-Built around a Retrieval-Augmented Generation (RAG) architecture, it combines dense semantic retrieval with sparse keyword-based retrieval to improve document search.
+- PDF — Portable Document Format
+- DOCX — Microsoft Word documents
+- TXT — Plain text files
+- MD — Markdown files
+- PNG — Images processed through OCR
 
-Unlike a basic PDF chatbot, DocWise V2 supports multiple document formats, OCR-based image ingestion, hybrid retrieval, conversational memory, and cross-document search.
+### 🔍 Hybrid information retrieval
 
-The project focuses on building a modular document ingestion and retrieval pipeline that can support more flexible document intelligence workflows.
-
-## Features
-
-### 📄 Multi-format document ingestion
-
-Upload and process different document formats:
-
-- PDF
-- DOCX
-- TXT
-- Markdown (MD)
-- PNG images through OCR
-
-Documents are loaded, split into manageable chunks, enriched with metadata, and indexed for retrieval.
-
-### 👁️ OCR-based image ingestion
-
-Extract text from PNG images using Tesseract OCR, allowing image-based documents to enter the same retrieval pipeline as text documents.
-
-### 🔎 Hybrid retrieval
-
-Combines two retrieval approaches:
+DocWise combines two complementary retrieval techniques:
 
 - **Dense retrieval:** Semantic similarity using HuggingFace sentence-transformer embeddings.
-- **Sparse retrieval:** BM25 keyword-based search.
+- **Sparse retrieval:** Keyword-based retrieval using BM25.
 
-The results are combined using **Reciprocal Rank Fusion (RRF)** to produce a unified ranking.
+The results are combined using **Reciprocal Rank Fusion (RRF)** to produce a unified ranking of relevant document chunks.
 
-### 💬 Conversational RAG
+### 👁️ OCR-powered image processing
 
-Ask questions about uploaded documents and continue the conversation with contextual follow-up questions.
+Extract text from PNG images using Tesseract OCR and integrate the extracted content into the same document ingestion and retrieval pipeline.
 
-Conversation memory helps preserve relevant context between turns.
+### 💬 Conversational document Q&A
 
-### 📚 Cross-document search
+- Ask natural-language questions about uploaded documents.
+- Maintain conversational context across follow-up questions.
+- Retrieve relevant document information.
+- Generate responses using Google Gemini.
 
-Search across a user's document collection instead of restricting retrieval to a single document.
+### 📚 Multi-document intelligence
 
-### 📊 Document comparison
+- Search across multiple uploaded documents.
+- Compare information between documents.
+- Retrieve relevant context from a user's document collection.
 
-Compare information across multiple documents and identify relevant similarities and differences.
+### ⚡ Asynchronous document processing
 
-### ⚡ Asynchronous ingestion
+Document ingestion runs in the background, allowing users to monitor processing status and identify documents that are ready for retrieval.
 
-Document processing runs through a background ingestion workflow. Upload status is tracked so users can check when documents are ready for retrieval.
+### 🔐 User-specific document collections
 
-### 🔐 Per-user document isolation
-
-Documents are indexed in user-specific ChromaDB collections, keeping retrieval scoped to the corresponding user's document library.
+Documents are indexed in user-specific ChromaDB collections to scope retrieval to the corresponding user's document library.
 
 ### 📌 Source attribution
 
-Retrieved content carries document metadata, including source and document identifiers, to support source-aware responses.
+Responses include source-document information to help users identify where retrieved information originated.
 
 ---
 
-## Architecture
+## 🏗️ System Architecture
 
-```text
-                  STREAMLIT FRONTEND
-          Upload | Chat | Search | Compare
-                         |
-                         | HTTP
-                         v
-                   FASTAPI BACKEND
-                         |
-             +-----------+-----------+
-             |                       |
-             v                       v
-       INGESTION PIPELINE        RAG PIPELINE
-             |                       |
-      +------+-------+         +-----+------+
-      |      |       |         |            |
-     PDF   DOCX    TXT/MD     Dense        BM25
-      |      |       |       Retrieval   Retrieval
-      |      |       |         |            |
-      |     PNG OCR  |         +-----+------+
-      |      |       |               |
-      +------+-------+               v
-             |                 Reciprocal Rank
-             v                    Fusion
-       Document Loader                |
-             |                        v
-             v                 Retrieved Context
-       Text Chunking                  |
-             |                        v
-             v                 Gemini LLM
-       HuggingFace                     |
-       Embeddings                      v
-             |                  Answer Generation
-             v                        |
-         ChromaDB                      v
-      Vector Storage              Source-aware
-                                  Response
-             |
-             v
-       PostgreSQL (Neon)
-       Document Metadata
-       and Processing Status
+```mermaid
+flowchart TD
+    A[Streamlit Frontend] -->|HTTP Requests| B[FastAPI Backend]
+
+    B --> C[Document Ingestion]
+    B --> D[RAG Retrieval Pipeline]
+
+    C --> E[PDF / DOCX / TXT / MD]
+    C --> F[PNG OCR - Tesseract]
+
+    E --> G[Text Extraction]
+    F --> G
+
+    G --> H[Text Chunking]
+    H --> I[HuggingFace Embeddings]
+    I --> J[ChromaDB]
+
+    D --> K[Dense Retrieval]
+    D --> L[BM25 Retrieval]
+
+    J --> K
+
+    K --> M[Reciprocal Rank Fusion]
+    L --> M
+
+    M --> N[Retrieved Context]
+    N --> O[Google Gemini]
+    O --> P[Answer with Source Attribution]
+
+    B --> Q[PostgreSQL - Neon]
+    Q --> R[Document Metadata and Status]
 ```
 
-### Ingestion workflow
+### Document ingestion workflow
 
-1. A user uploads a supported document through the frontend.
-2. FastAPI receives the file and creates a document record.
-3. A background task processes the uploaded document.
-4. The appropriate loader extracts its content. PNG files use OCR.
-5. Extracted content is divided into chunks.
-6. HuggingFace embeddings are generated for the chunks.
-7. Chunks and metadata are indexed in the user's ChromaDB collection.
-8. The document record is updated with its processing status.
+1. User uploads a document through the Streamlit interface.
+2. FastAPI receives the file and creates its document record.
+3. Background processing starts.
+4. The appropriate loader extracts document content.
+5. PNG files are processed using Tesseract OCR.
+6. Extracted content is split into manageable chunks.
+7. HuggingFace generates vector embeddings.
+8. Chunks and metadata are indexed in ChromaDB.
+9. PostgreSQL records the document's processing status.
 
 ### Retrieval workflow
 
-1. The user submits a natural-language question.
-2. Dense retrieval searches for semantically relevant chunks.
+1. User submits a natural-language question.
+2. Dense retrieval identifies semantically relevant chunks.
 3. BM25 retrieves keyword-relevant chunks.
-4. Reciprocal Rank Fusion combines the retrieval results.
-5. Relevant context is passed to the Gemini language model.
-6. The model generates a response grounded in the retrieved context.
+4. Reciprocal Rank Fusion combines the results.
+5. Retrieved context is passed to Google Gemini.
+6. Gemini generates a context-grounded response with source information.
 
 ---
 
-## Technology stack
+## 🛠️ Technology Stack
 
 | Component | Technology |
 |---|---|
 | Frontend | Streamlit |
 | Backend API | FastAPI |
-| Programming language | Python 3.11 |
-| Relational database | PostgreSQL (Neon) |
-| ORM | SQLAlchemy |
+| Language | Python 3.11 |
 | LLM | Google Gemini |
-| RAG framework | LangChain |
-| Embedding model | all-MiniLM-L6-v2 |
-| Embedding integration | HuggingFace |
-| Vector database | ChromaDB |
-| Sparse retrieval | BM25 |
-| Hybrid ranking | Reciprocal Rank Fusion |
-| PDF processing | PyPDF |
-| DOCX processing | Docx2txt |
+| RAG Framework | LangChain |
+| Embedding Model | all-MiniLM-L6-v2 |
+| Embedding Integration | HuggingFace |
+| Vector Database | ChromaDB |
+| Keyword Retrieval | BM25 |
+| Hybrid Ranking | Reciprocal Rank Fusion |
+| Relational Database | PostgreSQL (Neon) |
+| ORM | SQLAlchemy |
+| PDF Processing | PyPDF |
+| DOCX Processing | Docx2txt |
 | Image OCR | Tesseract + Pytesseract |
 | Containerization | Docker |
+| Deployment | Streamlit Community Cloud + Hugging Face Spaces |
 
 ---
 
-## Project structure
+## 📂 Project Structure
 
 ```text
 Docwise-V2/
@@ -210,12 +183,37 @@ Docwise-V2/
 │
 ├── requirements.txt
 ├── Dockerfile
+├── docker-compose.yml
 └── .gitignore
 ```
 
 ---
 
-## Getting started locally
+## 🚀 Live Deployment
+
+DocWise V2 is deployed using separate frontend and backend services.
+
+| Service | Platform | Link |
+|---|---|---|
+| Frontend | Streamlit Community Cloud | [Open DocWise V2](https://docwise-v2-7vhmcwwqxucjpdne8rj3c6.streamlit.app/) |
+| Backend API | Hugging Face Spaces | [API endpoint](https://subata24-docwise-api.hf.space) |
+| Interactive API docs | FastAPI / Swagger | [Explore API](https://subata24-docwise-api.hf.space/docs) |
+| Source code | GitHub | [Docwise-V2](https://github.com/subata24/Docwise-V2) |
+
+### Deployment architecture
+
+- Streamlit provides the interactive document workspace.
+- FastAPI handles uploads, ingestion, retrieval, and chat requests.
+- Neon PostgreSQL stores document metadata.
+- ChromaDB manages vector representations.
+- Google Gemini powers response generation.
+- Tesseract OCR extracts text from image uploads.
+
+**Storage note:** The current Hugging Face Docker configuration uses `/tmp` for ChromaDB and uploaded files. These are temporary locations and may not survive container restarts. Persistent storage is a future deployment improvement.
+
+---
+
+## 💻 Run Locally
 
 ### Prerequisites
 
@@ -223,28 +221,31 @@ Docwise-V2/
 - Git
 - PostgreSQL database (Neon can be used)
 - Google Gemini API key
-- Tesseract OCR installed separately for PNG processing
+- Tesseract OCR installed for PNG processing
 
 ### 1. Clone the repository
 
 ```bash
 git clone https://github.com/subata24/Docwise-V2.git
+
 cd Docwise-V2
 ```
 
-### 2. Create and activate a virtual environment
+### 2. Create a virtual environment
 
-**Windows PowerShell:**
+**Windows PowerShell**
 
 ```powershell
 python -m venv venv
+
 .\venv\Scripts\Activate.ps1
 ```
 
-**Linux/macOS:**
+**Linux / macOS**
 
 ```bash
 python -m venv venv
+
 source venv/bin/activate
 ```
 
@@ -264,13 +265,11 @@ GOOGLE_MODEL=gemini-3.1-flash-lite
 
 DATABASE_URL=your_postgresql_connection_string
 
-CHROMA_DIR=./chroma_db
+CHROMA_PERSIST_DIR=./chroma_db
 UPLOAD_DIR=./uploads
 ```
 
-Use your actual Neon PostgreSQL connection string for `DATABASE_URL`.
-
-Keep API keys and database credentials private. Do not commit your `.env` file.
+Keep your API keys and database credentials private. Never commit your `.env` file.
 
 ### 5. Start the backend
 
@@ -288,68 +287,86 @@ http://localhost:8000/docs
 
 ### 6. Start the frontend
 
-In another terminal, activate the virtual environment and run:
+Open a second terminal, activate the virtual environment, and run:
 
 ```bash
 streamlit run frontend/app.py
 ```
 
-Make sure the frontend's API URL points to your running FastAPI backend.
+The frontend should connect to the backend at:
+
+```text
+http://127.0.0.1:8000
+```
+
+For a different backend address, configure the `API_URL` environment variable or Streamlit secret.
 
 ---
 
-## Engineering highlights
+## 🔬 Engineering Highlights
 
-| Engineering area | Implementation |
+| Engineering Area | Implementation |
 |---|---|
-| Modular ingestion | Separate loaders, chunking, and indexing modules |
-| Multiple file formats | PDF, DOCX, TXT, MD, PNG |
-| OCR | Tesseract-based image text extraction |
-| Semantic retrieval | HuggingFace sentence-transformer embeddings |
-| Keyword retrieval | BM25 |
-| Hybrid search | Dense + sparse retrieval |
-| Result fusion | Reciprocal Rank Fusion |
+| Modular ingestion | Separate loaders, chunking, and indexing |
+| Multi-format support | PDF, DOCX, TXT, MD, PNG |
+| OCR | Tesseract-based text extraction |
+| Embeddings | HuggingFace sentence-transformers |
+| Semantic search | Dense retrieval |
+| Keyword search | BM25 |
+| Hybrid retrieval | Dense + sparse retrieval |
+| Ranking | Reciprocal Rank Fusion |
 | Vector storage | User-specific ChromaDB collections |
-| Conversation context | Window-based conversational memory |
-| Background processing | Asynchronous document ingestion |
-| Metadata persistence | PostgreSQL with SQLAlchemy |
+| Conversational context | Window-based conversational memory |
+| Background processing | Asynchronous ingestion |
+| Metadata persistence | PostgreSQL + SQLAlchemy |
 
-## V1 → V2 improvements
+---
 
-| Area | V1 | V2 |
+## 🆚 V1 vs V2
+
+| Area | DocWise V1 | DocWise V2 |
 |---|---|---|
 | Document formats | PDF | PDF, DOCX, TXT, MD, PNG |
 | Image processing | Not available | OCR ingestion |
-| Ingestion architecture | Simpler ingestion flow | Modular ingestion pipeline |
-| Embeddings | Previous embedding setup | HuggingFace sentence-transformers |
-| Retrieval | Dense/MMR retrieval | Dense + BM25 hybrid retrieval |
-| Ranking | Similarity-based retrieval | Reciprocal Rank Fusion |
-| Document search | Semantic search | Hybrid cross-document search |
+| Ingestion architecture | Simpler pipeline | Modular ingestion |
+| Embeddings | Previous embedding setup | HuggingFace embeddings |
+| Retrieval | Dense/MMR | Dense + BM25 |
+| Ranking | Similarity-based | Reciprocal Rank Fusion |
+| Search | Document retrieval | Hybrid cross-document retrieval |
 | Backend organization | Less modular | Separate ingestion and retrieval modules |
+| Frontend | Original interface | Modernized Streamlit dashboard |
 
 ---
 
-## Current development status
+## 📌 Development Status
 
-**V2 development milestone reached.**
+**DocWise V2 — Deployed and actively maintained.**
 
-The core ingestion, embedding, and hybrid retrieval features have been implemented. The project is maintained on the `v2-development` branch.
+Implemented milestones include:
 
-V2 is currently a development build; deployment and full end-to-end verification remain separate steps.
+- Multi-format document ingestion.
+- OCR-based PNG processing.
+- Modular ingestion architecture.
+- HuggingFace embeddings.
+- Dense and sparse retrieval.
+- Reciprocal Rank Fusion.
+- Conversational document Q&A.
+- Source attribution.
+- Modernized Streamlit frontend.
+- Live frontend and backend deployment.
+
+Further improvements include persistent vector and file storage, expanded evaluation, and additional end-to-end testing.
 
 ---
 
-## Author
+## 👩‍💻 Author
 
-**Subata Khan**  
+**Subata Khan**
+
 AI Developer | LLM Applications | Document Intelligence
 
-[![GitHub](https://img.shields.io/badge/GitHub-subata24-181717?style=flat-square&logo=github)](https://github.com/subata24)
+GitHub: [@subata24](https://github.com/subata24)
 
 ---
 
-<div align="center">
-
 *Building practical AI systems for intelligent document workflows.*
-
-</div>
