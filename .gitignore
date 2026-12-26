@@ -1,10 +1,35 @@
+# Environment and secrets
 .env
+.env.*
+!.env.example
+
+# Virtual environments
 venv/
-chroma_db/
-uploads/
+.venv/
+
+# Python cache
 __pycache__/
-*.pyc
-docwise.db
+*.py[cod]
+
+# Databases
+*.db
+*.sqlite
+*.sqlite3
+
+# ChromaDB
+chroma_db/
+**/chroma_db/
+
+# Uploaded documents
+uploads/
+**/uploads/
+
+# Logs
 *.log
 *.err
-*.db
+
+# IDE and OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
